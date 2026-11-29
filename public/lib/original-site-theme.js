@@ -1,6 +1,7 @@
+import {logoSource} from './brand-logo.js';
 export function originalSiteShell(project,page,esc){
  const socials=(project.socials||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join(' · ');
- const header=`<header class="site-header"><div class="original-top"><div>${socials}</div></div><div class="original-masthead"><div class="original-logo"><a class="brand" href="/">${project.logo?`<img class="site-logo" src="${esc(project.logo)}" alt="${esc(project.name)}" width="150" height="136">`:esc(project.name)}</a><p class="site-tagline">${esc(project.tagline)}</p></div><nav aria-label="Main navigation">${project.pages.filter(p=>!p.hidden).map(p=>`<a href="${esc(p.path)}"${p.id===page.id?' aria-current="page"':''}>${esc(p.title)}</a>`).join('')}</nav></div></header>`;
+ const header=`<header class="site-header"><div class="original-top"><div>${socials}</div></div><div class="original-masthead"><div class="original-logo"><a class="brand" href="/">${project.logo?`<img class="site-logo" src="${esc(logoSource(project.logo))}" alt="${esc(project.name)}" width="150" height="136">`:esc(project.name)}</a><p class="site-tagline">${esc(project.tagline)}</p></div><nav aria-label="Main navigation">${project.pages.filter(p=>!p.hidden).map(p=>`<a href="${esc(p.path)}"${p.id===page.id?' aria-current="page"':''}>${esc(p.title)}</a>`).join('')}</nav></div></header>`;
  const footer=`<footer class="site-footer"><div class="original-footer-columns"><div class="social-links">${socials}</div><div><p>${esc(project.footer||'')}</p></div></div><div class="original-credit">${esc(project.name)}</div></footer>`;
  return {header,footer};
 }
