@@ -48,3 +48,9 @@ Export project JSON and retain D1 backups before destructive work. Revisions and
 ## Ministry themes
 
 Organization & style includes Quiet Way, Rooted, Fellowship and Scripture, with previews of the current draft on desktop and phone. Applying a theme changes only formatting; Save and Publish remain separate. The original blue and other palettes stay available. See [design references and theme behavior](docs/THEMES.md).
+
+## Contextual formatting (November 29, 2026)
+
+Click editable page text to keep the in-place cursor and open Design & formatting. Text, Section, and Site theme tabs expose fonts, heading/paragraph semantics, text color, responsive maximum text size, weight, alignment, line spacing, section background/text colors, site colors and heading/body fonts. Fonts, colors & themes also opens the panel directly. Text changes apply to the whole selected text element, not individual words. Formatting uses system fonts with no external downloads. Reset controls return to the base theme. Save up to ten named custom themes (including the base theme), and apply them to the current draft without replacing content. All changes use the existing Undo, draft, version and explicit publication flow.
+
+Formatting values are bounded and validated by the server/shared renderer. Preview, exports and Astro use the same safe CSS; public pages still include no visitor JavaScript. Base themes remain in Organization & style. Existing freeform canvas positioning/font controls remain available.
