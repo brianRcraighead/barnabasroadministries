@@ -1,7 +1,8 @@
+import {fonts as textFonts} from './font-catalog.js';
 import {INTERNAL,resolveLink} from './editor-model.js';
 // Portable canvas model shared by editing, preview, ZIP, and cloud publishing.
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,Number(n)||0));
-export const fonts={sans:'Arial, sans-serif',serif:'Georgia, serif',condensed:'Impact, "Arial Narrow", sans-serif',mono:'"Courier New", monospace'};
+export const fonts={...textFonts,sans:'Arial, sans-serif',serif:'Georgia, serif',condensed:'Impact, "Arial Narrow", sans-serif',mono:'"Courier New", monospace'};
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function imageUrl(s){if(/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/media\/library\/[a-f0-9]{64}\.webp$/.test(s||''))return s;if(/^\/uploads\/[a-f0-9]{64}\.webp$/.test(s||''))return s;return /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s||'')||/^https:\/\//i.test(s||'')?s:'';}
 export function linkUrl(s){if(INTERNAL.test(s||''))return s;if(/^\/(?!\/)/.test(s||'')||/^#[\w-]+$/.test(s||''))return s;try{return ['https:','mailto:','tel:'].includes(new URL(s).protocol)?s:'';}catch{return '';}}

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {bundledFonts,fontOptions,fontFiles,usedFontKeys,fontFaceCss} from '../public/lib/font-catalog.js';
+import {starterProject,renderPage,validateProject} from '../public/lib/site.js';
+import {zipFiles} from '../public/lib/zip.js';
+import {prepareFonts} from '../scripts/prepare-fonts.mjs';
+test('all 17 font choices validate and bundled fonts are local WOFF2 with licenses',()=>{assert.equal(fontOptions.length,17);assert.equal(Object.keys(bundledFonts).length,12);for(const [font]of fontOptions){const p=starterProject();p.customTheme={font,headingFont:font};validateProject(p);const html=renderPage(p,p.pages[0]);assert.doesNotMatch(html,/<script\b|fonts.googleapis/);if(bundledFonts[font])assert.ok(html.includes('/fonts/'+font+'/'));}for(const [key,f]of Object.entries(bundledFonts)){for(const file of f.files){const bytes=fs.readFileSync(new URL('../public/fonts/'+key+'/'+f.version+'/'+file,import.meta.url));assert.equal(bytes.subarray(0,4).toString(),'wOF2');}assert.ok(fs.statSync(new URL('../public/fonts/'+key+'/'+f.version+'/LICENSE.txt',import.meta.url)).size>100);}});
+test('static builds package only active fonts, including item and canvas choices',()=>{const p=starterProject();p.customTheme={font:'inter'};p.pages[0].blocks[0].textStyles={title:{font:'lora'}};p.savedThemes=[{name:'unused',style:{font:'nunito'}}];assert.deepEqual(usedFontKeys(p,p.pages[0]),['inter','lora']);assert.ok(fontFiles(p).every(x=>!x.includes('nunito')));assert.doesNotMatch(fontFaceCss(usedFontKeys(p,p.pages[0])),/Nunito/);const temp=fs.mkdtempSync(path.join(os.tmpdir(),'studio-fonts-'));try{fs.mkdirSync(path.join(temp,'public'),{recursive:true});fs.cpSync(new URL('../public/fonts',import.meta.url),path.join(temp,'public/fonts'),{recursive:true});prepareFonts(p,temp);assert.ok(fs.existsSync(path.join(temp,'website/public/fonts/inter')));assert.ok(!fs.existsSync(path.join(temp,'website/public/fonts/nunito')));}finally{fs.rmSync(temp,{recursive:true,force:true});}});
+test('downloaded website ZIP preserves binary font bytes',async()=>{const data=new Uint8Array([0,255,128,10,13,42]);const zip=new Uint8Array(await zipFiles({'font.woff2':data}).arrayBuffer());const nameLength=new DataView(zip.buffer,zip.byteOffset).getUint16(26,true);assert.deepEqual(zip.slice(30+nameLength,30+nameLength+data.length),data);});

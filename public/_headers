@@ -6,3 +6,7 @@
   X-Frame-Options: DENY
 /references/archive/assets/*
   Access-Control-Allow-Origin: *
+
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

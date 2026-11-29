@@ -1,3 +1,4 @@
+import {fontOptions} from './lib/font-catalog.js';
 import {resolveLink} from './lib/editor-model.js';
 import {canvasMarkup,canvasCss,newLayer,clamp,fonts} from './lib/canvas.js';
 export function mountCanvasEditor(root,block,project,onChange){
@@ -30,7 +31,7 @@ export function mountCanvasEditor(root,block,project,onChange){
   if(l.kind!=='shape'){control(props,'Destination',l.action==='donate'?'Organization donation link':resolveLink(l.href,project),v=>{l.href=v;delete l.action;});const donate=document.createElement('button');donate.textContent=l.action==='donate'?'✓ Uses organization donation link':'Use organization donation link';donate.onclick=()=>change(()=>{l.action='donate';l.href='';});props.append(donate);}
   for(const key of ['x','y','w','h']){const name={x:'Left (%)',y:'Top (%)',w:'Width (%)',h:'Height (%)'}[key];control(props,name,g[key],v=>{const n=Number(v);if(key==='x')g.x=clamp(n,0,100-g.w);if(key==='y')g.y=clamp(n,0,100-g.h);if(key==='w')g.w=clamp(n,2,100-g.x);if(key==='h')g.h=clamp(n,2,100-g.y);},'number');}
   if(l.kind==='text'||l.kind==='button'){
-   control(props,'Text size',l.fontSize,v=>l.fontSize=clamp(v,8,240),'number');control(props,'Font',l.font,v=>l.font=v,'select',Object.keys(fonts).map(k=>[k,k]));control(props,'Text alignment',l.align,v=>l.align=v,'select',[['left','Left'],['center','Center'],['right','Right']]);control(props,'Bold',l.bold,v=>l.bold=v,'checkbox');control(props,'Text color',l.color,v=>l.color=v,'color');
+   control(props,'Text size',l.fontSize,v=>l.fontSize=clamp(v,8,240),'number');control(props,'Font',l.font,v=>l.font=v,'select',Object.keys(fonts).map(k=>[k,fontOptions.find(([id])=>id===k)?.[1]||k]));control(props,'Text alignment',l.align,v=>l.align=v,'select',[['left','Left'],['center','Center'],['right','Right']]);control(props,'Bold',l.bold,v=>l.bold=v,'checkbox');control(props,'Text color',l.color,v=>l.color=v,'color');
   }
   control(props,'Solid background',l.opaque,v=>l.opaque=v,'checkbox');control(props,'Background color',l.background,v=>l.background=v,'color');control(props,'Rotation (degrees)',l.rotation,v=>l.rotation=clamp(v,-180,180),'number');control(props,'Opacity (0–1)',l.opacity,v=>l.opacity=clamp(v,0,1),'number');control(props,'Rounded corners',l.radius,v=>l.radius=clamp(v,0,100),'number');
   const buttons=document.createElement('div');buttons.className='layer-actions';

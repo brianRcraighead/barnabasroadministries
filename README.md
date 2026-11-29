@@ -66,3 +66,9 @@ The inherited Cloudflare Builds integration can still report a blocked/failed bu
 ## Pathway feature parity
 
 See [the feature comparison](docs/FEATURE-COMPARISON.md) for the November 29 audit, additions to Barnabas, and suggested changes to Pathway. Barnabas now retains complete photo proportions, supports drag/keyboard item reordering and stable previews, makes partner additions/removals easier, and derives SEO/sharing metadata from its own content. Themes, starter blocks, logo, contacts and deployment identity remain Barnabas-specific. No Pathway content or account configuration is imported.
+
+### Contextual formatting and fonts
+
+Click editable text to open the compact floating toolbar beside it. Font, size, heading level, bold, italic, underline, text color, and alignment apply to that text element. More contains weight, line spacing, and reset. Section and Site theme tabs retain background colors, site fonts, and saved themes. Escape or the close button dismisses the toolbar. Save draft and publish as usual.
+
+The font menu includes 12 self-hosted variable families plus the five existing system fonts. Versioned WOFF2 assets and licenses are in `public/fonts`, with source package metadata and hashes in `SOURCES.json`. The editor declares all families but loads fonts on demand. Static publication and downloaded website ZIPs include only actively selected families and their licenses; saved, unused themes add no public font files. Fonts use immutable caching and require no external font service or public JavaScript. `scripts/prepare-fonts.mjs` refreshes the generated, ignored Astro font assets on each build.

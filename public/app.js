@@ -1,3 +1,5 @@
+import {installEditorFonts,fontFiles} from './lib/font-catalog.js';
+installEditorFonts();
 import {assignImage} from './lib/image-layout.js';
 import {mountFormatting} from './formatting-panel.js';
 import {mountThemePicker} from './theme-picker.js';
@@ -190,7 +192,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=guarded(async()=>{
 
 $('#export-json').onclick=()=>download(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),'nonprofit-project.json');
 
-$('#export-site').onclick=()=>{try{download(zipFiles(exportFiles(project)),'nonprofit-website.zip');}catch(e){message(e.message,true);}};
+$('#export-site').onclick=async()=>{const button=$('#export-site');button.disabled=true;try{const files=exportFiles(project);await Promise.all(fontFiles(project).map(async path=>{const response=await fetch('/'+path);if(!response.ok)throw Error('Could not include a selected font in the download.');files[path]=new Uint8Array(await response.arrayBuffer());}));download(zipFiles(files),'nonprofit-website.zip');}catch(e){message(e.message,true);}finally{button.disabled=false;}};
 
 $('#import-json').onchange=guarded(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>800000)throw new Error('Import must be smaller than 800 KB.');const imported=validateProject(JSON.parse(await f.text()));const result=await api('/projects',{method:'POST',body:JSON.stringify({project:imported})});await listProjects(result.id);await load(result.id);e.target.value='';message('Imported as a separate project.');});
 

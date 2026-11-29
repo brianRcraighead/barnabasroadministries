@@ -40,3 +40,14 @@ button.danger{color:#9b2929;border-color:#cfb7b7;background:white}button.danger:
 .formatting-popout{left:240px;right:auto;display:flex;flex-direction:column;overflow:hidden}.formatting-title,.formatting-tabs{flex:none}.formatting-fields{overflow-y:auto;min-height:0;max-height:calc(100vh - 225px);padding-right:6px}@media(max-width:850px){.formatting-popout{left:auto;right:12px;top:70px}}
 
 .media-card img{object-fit:contain;height:180px;background:#f4f3ed}
+
+/* Compact contextual formatting toolbar. */
+.formatting-popout{left:240px;right:auto;top:80px;width:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);padding:8px;gap:6px;font:12px Arial,sans-serif;box-shadow:0 3px 14px #0002;border-radius:3px}
+.formatting-popout[hidden]{display:none}.formatting-title h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.formatting-title{position:absolute;right:8px;top:8px}.formatting-title button{font-size:18px;padding:0 6px;border:0;min-height:24px}
+.formatting-tabs{margin:0 24px 2px 0;gap:3px}.formatting-tabs button{font-size:11px;padding:3px 8px;min-height:25px}
+.formatting-fields{max-height:calc(100vh - 75px)}.formatting-popout label{font-size:11px;margin:4px 0}.formatting-popout select,.formatting-popout input{font:12px Arial,sans-serif;padding:3px;min-height:27px;margin-top:2px}
+.formatting-text-row{display:flex;gap:5px;align-items:end}.formatting-text-row label{margin:0;flex:1;min-width:0}.formatting-text-row label:first-child{flex:1.5}.formatting-text-row label:nth-child(2){flex:0 0 48px}
+.formatting-text-tools{display:flex;align-items:center;gap:3px;margin-top:6px}.formatting-text-tools>button{padding:3px 5px;min-width:25px;min-height:27px;font-size:11px}.formatting-text-tools>button:nth-child(1){font-weight:bold}.formatting-text-tools>button:nth-child(2){font-style:italic}.formatting-text-tools>button:nth-child(3){text-decoration:underline}.formatting-text-tools>label{font-size:0;margin:0;width:30px}.formatting-text-tools input[type=color]{width:28px;height:27px;padding:1px;margin:0}.formatting-text-tools label button{display:none}
+.formatting-more{margin-top:5px}.formatting-more summary{cursor:pointer;font-size:11px}.formatting-more[open]{padding-top:4px}.formatting-more button{font-size:11px;padding:4px 7px}
+.formatting-popout[data-tab=theme] .formatting-fields,.formatting-popout[data-tab=section] .formatting-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.formatting-fields>p,.formatting-fields>.formatting-preset{grid-column:1/-1}.formatting-popout button[aria-pressed=true]{background:#fff0a6;border-color:#a98b00}
