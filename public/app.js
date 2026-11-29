@@ -1,3 +1,4 @@
+import {mountFormatting} from './formatting-panel.js';
 import {mountThemePicker} from './theme-picker.js';
 import {themeOptions} from './lib/themes.js';
 import {mountOriginalReference} from './original-reference.js?v=20261124-whole';
@@ -30,6 +31,8 @@ const message=(text,error=false)=>{const el=$('#message');el.hidden=false;el.cla
 
 async function api(path,options={}){const r=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});const b=await r.json();if(r.status===401){$('#section-library-panel').hidden=true;$('#startup').hidden=true;$('#studio').hidden=true;$('#login').hidden=false;}if(!r.ok)throw new Error(b.error||'Request failed.');return b;}
 
+const formattingPanel=mountFormatting({themes:themeOptions,getProject:()=>project,getPage:()=>project?.pages[pageIndex],change:()=>{changed(false);preview();}});
+$('#design-tools').onclick=()=>formattingPanel.openTheme();
 const editHistory=createHistory();let recoveryTimer;
 const themePicker=mountThemePicker({root:$('#theme-picker'),getProject:()=>project,getPage:()=>project.pages[pageIndex],apply:themeId=>{project.theme=themeId;changed();render();message('Theme applied to this draft. Your content is unchanged. Save draft and Publish site when ready.');}});
 
@@ -49,7 +52,7 @@ function preview(){
 
   ensureIds(project);const page=project.pages[pageIndex],current=project,iframe=$('#preview'),generation=String(++previewGeneration),previewKey=id+':'+page.id;
 
-  const callbacks={project:current,select:index=>{clearTimeout(previewTimer);if(blockIndex!==index){blockIndex=index;if(page.blocks[index].type!=='canvas')editorMode='edit';render(true);}},change:()=>{changed(false);syncInlineFields();},commit:syncInlineFields,remove:index=>removePreviewBlock(page,index),removeElement:(index,link)=>removePreviewElement(page,index,link),removeText:address=>{const restore=removeTextField(page,address);if(restore)finishContextChange(page,address.section,restore);},restoreText:address=>{const block=page.blocks[address.section],owner=address.item!==undefined?block.items[address.item]:block;owner.hiddenText=(owner.hiddenText||[]).filter(key=>key!==address.field);changed();render(true);},photo:(address,action)=>editPhoto(page,address,action),addItem:index=>{const block=page.blocks[index];if((block.items?.length||0)>=30)return;(block.items??=[]).push({title:'',text:'',...(block.type==='links'?{href:''}:{})});blockIndex=index;changed();render(true);}};
+  const callbacks={project:current,format:a=>formattingPanel.open(a),select:index=>{clearTimeout(previewTimer);if(blockIndex!==index){blockIndex=index;if(page.blocks[index].type!=='canvas')editorMode='edit';render(true);}},change:()=>{changed(false);syncInlineFields();},commit:syncInlineFields,remove:index=>removePreviewBlock(page,index),removeElement:(index,link)=>removePreviewElement(page,index,link),removeText:address=>{const restore=removeTextField(page,address);if(restore)finishContextChange(page,address.section,restore);},restoreText:address=>{const block=page.blocks[address.section],owner=address.item!==undefined?block.items[address.item]:block;owner.hiddenText=(owner.hiddenText||[]).filter(key=>key!==address.field);changed();render(true);},photo:(address,action)=>editPhoto(page,address,action),addItem:index=>{const block=page.blocks[index];if((block.items?.length||0)>=30)return;(block.items??=[]).push({title:'',text:'',...(block.type==='links'?{href:''}:{})});blockIndex=index;changed();render(true);}};
 
   const html=editorPage(project,page,editorMode==='edit');const existing=iframe.contentDocument;
 
@@ -112,6 +115,7 @@ function field(parent,label,value,setter,type='text',readInline){
 }
 
 function render(preservePreview=false){
+ formattingPanel.close();
 
  if(!project)return;
 
