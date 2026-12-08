@@ -1,3 +1,4 @@
+import {challengeConfigured,verifyLoginChallenge} from './turnstile.js';
 import {serveMedia,mediaEndpoint} from './media.js';
 import {starterProject,validateProject,exportFiles} from '../public/lib/site.js';
 import {publishProject,cfRequest} from './publish.js';
@@ -15,12 +16,14 @@ async function body(request){
 const idPattern=/^[a-f0-9]{16}$/;
 async function api(request,env){
  const url=new URL(request.url),path=url.pathname;
+ if(path==='/api/login-config'&&request.method==='GET'){if(challengeConfigured(env)&&(!env.TURNSTILE_SITE_KEY||!env.TURNSTILE_SECRET_KEY))return json({error:'Sign-in verification needs administrator setup.'},503);return json({enabled:challengeConfigured(env),siteKey:env.TURNSTILE_SITE_KEY||''});}
  if(path.startsWith('/api/builds/'))return await buildEndpoint(request,env,path)||json({error:'Not found.'},404);
  if(request.method!=='GET'&&request.headers.get('Origin')!==url.origin)return json({error:'Request origin rejected.'},403);
  if(path==='/api/login'&&request.method==='POST'){
   if(!env.SESSION_SECRET)return json({error:'Studio sign-in is not configured.'},503);
   const payload=await body(request),username=String(payload.username||'').trim().toLowerCase();
   if(!await limit(request,env,'login'))return json({error:'Too many sign-in attempts. Try again in 15 minutes.'},429);
+  if(!await verifyLoginChallenge(request,env,payload.turnstileToken))return json({error:'Security verification failed or expired. Please try again.'},403);
   const user=await env.DB.prepare('SELECT * FROM studio_users WHERE username=? AND enabled=1').bind(username).first();
   if(!await matches(payload.password,user))return json({error:'Incorrect username or password.'},401);
   return json({ok:true,user:publicUser(user)},200,{'Set-Cookie':await cookieFor(user,env)});

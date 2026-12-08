@@ -1,3 +1,4 @@
+import {mountLoginChallenge} from './login-challenge.js';
 import {installEditorFonts,fontFiles} from './lib/font-catalog.js';
 installEditorFonts();
 import {assignImage} from './lib/image-layout.js';
@@ -32,7 +33,9 @@ const $=s=>document.querySelector(s);let project,id,revision,pageIndex=0,blockIn
 
 const message=(text,error=false)=>{const el=$('#message');el.hidden=false;el.className=error?'error':'';el.textContent=text;};
 
-async function api(path,options={}){const r=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});const b=await r.json();if(r.status===401){$('#section-library-panel').hidden=true;$('#startup').hidden=true;$('#studio').hidden=true;$('#login').hidden=false;}if(!r.ok)throw new Error(b.error||'Request failed.');return b;}
+const loginChallenge=mountLoginChallenge($('#login-challenge'),$('#login-error'));
+const prepareLogin=()=>loginChallenge.prepare().catch(e=>{$('#login-error').textContent=e.message;});
+async function api(path,options={}){const r=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});const b=await r.json();if(r.status===401){$('#section-library-panel').hidden=true;$('#startup').hidden=true;$('#studio').hidden=true;$('#login').hidden=false;prepareLogin();}if(!r.ok)throw new Error(b.error||'Request failed.');return b;}
 
 const formattingPanel=mountFormatting({themes:themeOptions,getProject:()=>project,getPage:()=>project?.pages[pageIndex],change:()=>{changed(false);preview();}});
 $('#design-tools').onclick=()=>formattingPanel.openTheme();
@@ -154,9 +157,9 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 
 function guarded(fn){return async(...args)=>{if(busy)return;busy=true;try{await fn(...args);}catch(e){message(e.message,true);}finally{busy=false;}};}
 
-$('#login-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');if(button.disabled)return;button.disabled=true;button.textContent='Signing in…';try{await api('/login',{method:'POST',body:JSON.stringify({password:new FormData(e.target).get('password'),username:new FormData(e.target).get('username')})});e.target.reset();await enter();}catch(error){$('#login-error').textContent=error.message;}finally{button.disabled=false;button.textContent='Sign in';}};
+$('#login-form').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');if(button.disabled)return;button.disabled=true;button.textContent='Signing in…';try{const turnstileToken=await loginChallenge.token();await api('/login',{method:'POST',body:JSON.stringify({turnstileToken,password:new FormData(e.target).get('password'),username:new FormData(e.target).get('username')})});e.target.reset();await enter();}catch(error){$('#login-error').textContent=error.message;}finally{loginChallenge.reset();button.disabled=false;button.textContent='Sign in';}};
 
-$('#logout').onclick=guarded(async()=>{if(dirty&&!confirm('Sign out with unsaved changes?'))return;cacheDraft();clearTimeout(recoveryTimer);await api('/logout',{method:'POST'});$('#section-library-panel').hidden=true;project=null;$('#studio').hidden=true;$('#login').hidden=false;});
+$('#logout').onclick=guarded(async()=>{if(dirty&&!confirm('Sign out with unsaved changes?'))return;cacheDraft();clearTimeout(recoveryTimer);await api('/logout',{method:'POST'});$('#section-library-panel').hidden=true;project=null;$('#studio').hidden=true;$('#login').hidden=false;prepareLogin();});
 
 $('#save').onclick=guarded(save);
 
