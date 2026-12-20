@@ -1,0 +1,4 @@
+const PUBLIC='https://editor.barnabasroadministries.org',BUILD='https://barnabas-studio.bcraighead70.workers.dev';
+// Same Worker and authentication; the build origin is outside the public zone's bot challenges.
+export function buildStudioOrigin(env=process.env){const value=env.STUDIO_BUILD_URL||env.STUDIO_URL||PUBLIC;const url=new URL(value);if(![PUBLIC,BUILD].includes(url.origin)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('Unsupported Barnabas build origin.');return url.origin;}
+export function studioMediaUrl(value,env=process.env){const url=new URL(value),expected=new URL(env.STUDIO_URL||PUBLIC);if(expected.origin!==PUBLIC||url.origin!==expected.origin||url.username||url.password||!/^\/media\/library\/[a-f0-9]{64}\.(webp|pdf)$/.test(url.pathname))throw Error('Media must use this studio.');return new URL(url.pathname,buildStudioOrigin(env)).href;}

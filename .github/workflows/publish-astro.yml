@@ -42,6 +42,8 @@ jobs:
 
       STUDIO_URL: https://editor.barnabasroadministries.org
 
+      STUDIO_BUILD_URL: https://barnabas-studio.bcraighead70.workers.dev
+
       DEPLOYMENT_ID: ${{ inputs.deployment_id }}
 
       BUILD_CALLBACK_SECRET: ${{ secrets.BUILD_CALLBACK_SECRET }}
